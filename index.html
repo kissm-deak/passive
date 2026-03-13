@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passive Master ✨</title>
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --success: #00b894;
+            --error: #d63031;
+            --warning: #fdcb6e;
+            --bg: #f9f9fb;
+            --text: #2d3436;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(#dfe6e9 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .wrapper {
+            display: flex;
+            gap: 30px;
+            max-width: 1100px;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(108, 92, 231, 0.15);
+            flex: 2;
+            min-width: 350px;
+            border: 2px solid #eee;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-top: 0;
+            text-align: center;
+            letter-spacing: -1px;
+        }
+
+        .sentence-box {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            padding: 25px;
+            border-radius: 18px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.3);
+        }
+
+        .step {
+            display: none;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        p {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #636e72;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            background: var(--primary);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 #5849c4;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #5849c4;
+            filter: brightness(1.1);
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 0 0 #5849c4;
+        }
+
+        .sidebar {
+            background: var(--dark);
+            background: #2d3436;
+            color: white;
+            padding: 30px;
+            border-radius: 24px;
+            flex: 1;
+            min-width: 280px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .build-log {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        .build-log li {
+            background: rgba(255,255,255,0.1);
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            font-size: 1rem;
+            border-left: 5px solid var(--warning);
+            animation: fadeIn 0.3s;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 18px;
+            border: 3px solid #dfe6e9;
+            border-radius: 16px;
+            font-size: 1.2rem;
+            margin-top: 15px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        .feedback {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: none;
+            text-align: center;
+        }
+
+        .feedback.show { display: block; }
+
+        .pronoun-table {
+            width: 100%;
+            font-size: 0.9rem;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .pronoun-table td {
+            padding: 8px;
+            border-bottom: 1px solid #444;
+        }
+
+        .formula {
+            background: #fff9e6;
+            padding: 15px;
+            border-radius: 14px;
+            font-size: 1rem;
+            color: #856404;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 2px dashed var(--warning);
+            font-weight: 600;
+        }
+
+        #next-btn {
+            background: var(--success);
+            box-shadow: 0 4px 0 #00947a;
+            width: 100%;
+            margin-top: 25px;
+            font-size: 1.3rem;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="container">
+        <h1>Passive Master ✨</h1>
+        <div id="active-sentence" class="sentence-box">Mondat betöltése...</div>
+        
+        <div id="feedback" class="feedback"></div>
+
+        <div id="step1" class="step active">
+            <p>1. Lehet ebből szenvedő mondat?</p>
+            <div class="btn-group">
+                <button onclick="handleStep1(true)" style="background: var(--success); box-shadow: 0 4px 0 #00947a;">Igen, van tárgya! ✅</button>
+                <button onclick="handleStep1(false)" style="background: var(--error); box-shadow: 0 4px 0 #b32424;">Nem, tárgyatlan ❌</button>
+            </div>
+        </div>
+
+        <div id="step2" class="step">
+            <p>2. Ki lesz az új <b>alany</b>?</p>
+            <div id="step2-opts" class="btn-group"></div>
+        </div>
+
+        <div id="step3" class="step">
+            <p>3. Milyen <b>igeidőben</b> beszélünk?</p>
+            <div class="btn-group">
+                <button onclick="handleStep3('present')">Present Simple (Jelen)</button>
+                <button onclick="handleStep3('past')">Past Simple (Múlt)</button>
+            </div>
+        </div>
+
+        <div id="step4" class="step">
+            <p>4. Válaszd ki a <b>segédigét</b>:</p>
+            <div id="step4-opts" class="btn-group"></div>
+        </div>
+
+        <div id="step5" class="step">
+            <div class="formula">KÉPLET: Alany + be + V3 (3. alak) + by + cselekvő</div>
+            <p>5. Most rakd össze a teljes mondatot!</p>
+            <input type="text" id="user-input" placeholder="Ide írd a megoldást..." autocomplete="off">
+            <button style="background: var(--primary); margin-top:15px; width: 100%;" onclick="checkFinal()">Ellenőrzés 🚀</button>
+        </div>
+
+        <button id="next-btn" style="display:none;" onclick="initGame()">Következő feladat ➡️</button>
+    </div>
+
+    <div class="sidebar">
+        <h3 style="margin-top:0; color: var(--warning);">🧠 Memória Sáv</h3>
+        <ul class="build-log" id="log"></ul>
+        
+        <div style="margin-top:30px; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 16px;">
+            <p style="font-size: 0.9rem; color: var(--warning); margin-top: 0;">Névmás segítség:</p>
+            <table class="pronoun-table">
+                <tr><td>I → <b>me</b></td><td>He → <b>him</b></td></tr>
+                <tr><td>She → <b>her</b></td><td>They → <b>them</b></td></tr>
+                <tr><td>We → <b>us</b></td><td>Who → <b>whom</b></td></tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Az 50 mondatos adatbázis (rövidítve a kód olvashatóságáért, de a logika ugyanaz)
+    const sentences = [
+        { text: "The postman delivers the letters.", can: true, sub: "The letters", tense: "present", be: "are", agent: "the postman", full: "The letters are delivered by the postman." },
+        { text: "She bought a new phone.", can: true, sub: "A new phone", tense: "past", be: "was", agent: "her", full: "A new phone was bought by her." },
+        { text: "The dog barked all night.", can: false },
+        { text: "They found the gold.", can: true, sub: "The gold", tense: "past", be: "was", agent: "them", full: "The gold was found by them." },
+        { text: "He opens the gate.", can: true, sub: "The gate", tense: "present", be: "is", agent: "him", full: "The gate is opened by him." },
+        { text: "We clean the room.", can: true, sub: "The room", tense: "present", be: "is", agent: "us", full: "The room is cleaned by us." },
+        { text: "I broke the window.", can: true, sub: "The window", tense: "past", be: "was", agent: "me", full: "The window was broken by me." },
+        { text: "The teacher explains the rule.", can: true, sub: "The rule", tense: "present", be: "is", agent: "the teacher", full: "The rule is explained by the teacher." },
+        { text: "They built a bridge.", can: true, sub: "A bridge", tense: "past", be: "was", agent: "them", full: "A bridge was built by them." },
+        { text: "She writes a poem.", can: true, sub: "A poem", tense: "present", be: "is", agent: "her", full: "A poem is written by her." },
+        { text: "He repaired the car.", can: true, sub: "The car", tense: "past", be: "was", agent: "him", full: "The car was repaired by him." },
+        { text: "I make a cake.", can: true, sub: "A cake", tense: "present", be: "is", agent: "me", full: "A cake is made by me." },
+        { text: "We invited them.", can: true, sub: "They", tense: "past", be: "were", agent: "us", full: "They were invited by us." },
+        { text: "The sun rose at 6.", can: false },
+        { text: "She lost her keys.", can: true, sub: "Her keys", tense: "past", be: "were", agent: "her", full: "Her keys were lost by her." },
+        { text: "They sell computers.", can: true, sub: "Computers", tense: "present", be: "are", agent: "them", full: "Computers are sold by them." },
+        { text: "He closed the door.", can: true, sub: "The door", tense: "past", be: "was", agent: "him", full: "The door was closed by him." },
+        { text: "The cat caught a mouse.", can: true, sub: "A mouse", tense: "past", be: "was", agent: "the cat", full: "A mouse was caught by the cat." },
+        { text: "I watch the movie.", can: true, sub: "The movie", tense: "present", be: "is", agent: "me", full: "The movie is watched by me." },
+        { text: "The baby slept.", can: false },
+        { text: "We paint the walls.", can: true, sub: "The walls", tense: "present", be: "are", agent: "us", full: "The walls are painted by us." },
+        { text: "She sang a song.", can: true, sub: "A song", tense: "past", be: "was", agent: "her", full: "A song was sung by her." },
+        { text: "They stole the car.", can: true, sub: "The car", tense: "past", be: "was", agent: "them", full: "The car was stolen by them." },
+        { text: "He reads the newspaper.", can: true, sub: "The newspaper", tense: "present", be: "is", agent: "him", full: "The newspaper is read by him." },
+        { text: "I sent a letter.", can: true, sub: "A letter", tense: "past", be: "was", agent: "me", full: "A letter was sent by me." },
+        { text: "The baby cried.", can: false },
+        { text: "She feeds the birds.", can: true, sub: "The birds", tense: "present", be: "are", agent: "her", full: "The birds are fed by her." },
+        { text: "They started the game.", can: true, sub: "The game", tense: "past", be: "was", agent: "them", full: "The game was started by them." },
+        { text: "He told a story.", can: true, sub: "A story", tense: "past", be: "was", agent: "him", full: "A story was told by him." },
+        { text: "The rain stopped.", can: false },
+        { text: "I love music.", can: true, sub: "Music", tense: "present", be: "is", agent: "me", full: "Music is loved by me." },
+        { text: "We visited the museum.", can: true, sub: "The museum", tense: "past", be: "was", agent: "us", full: "The museum was visited by us." },
+        { text: "She calls her mother.", can: true, sub: "Her mother", tense: "present", be: "is", agent: "her", full: "Her mother is called by her." },
+        { text: "They won the match.", can: true, sub: "The match", tense: "past", be: "was", agent: "them", full: "The match was won by them." },
+        { text: "He washes the dishes.", can: true, sub: "The dishes", tense: "present", be: "are", agent: "him", full: "The dishes are washed by him." },
+        { text: "I bought the tickets.", can: true, sub: "The tickets", tense: "past", be: "were", agent: "me", full: "The tickets were bought by me." },
+        { text: "The birds sang.", can: false },
+        { text: "We see the mountains.", can: true, sub: "The mountains", tense: "present", be: "are", agent: "us", full: "The mountains are seen by us." },
+        { text: "She took a photo.", can: true, sub: "A photo", tense: "past", be: "was", agent: "her", full: "A photo was taken by her." },
+        { text: "They speak English.", can: true, sub: "English", tense: "present", be: "is", agent: "them", full: "English is spoken by them." },
+        { text: "He found a job.", can: true, sub: "A job", tense: "past", be: "was", agent: "him", full: "A job was found by him." },
+        { text: "I drink coffee.", can: true, sub: "Coffee", tense: "present", be: "is", agent: "me", full: "Coffee is drunk by me." },
+        { text: "The fire burned.", can: false },
+        { text: "We opened the box.", can: true, sub: "The box", tense: "past", be: "was", agent: "us", full: "The box was opened by us." },
+        { text: "She hates spiders.", can: true, sub: "Spiders", tense: "present", be: "are", agent: "her", full: "Spiders are hated by her." },
+        { text: "They painted the house.", can: true, sub: "The house", tense: "past", be: "was", agent: "them", full: "The house was painted by them." },
+        { text: "He eats an apple.", can: true, sub: "An apple", tense: "present", be: "is", agent: "him", full: "An apple is eaten by him." },
+        { text: "I lost my wallet.", can: true, sub: "My wallet", tense: "past", be: "was", agent: "me", full: "My wallet was lost by me." },
+        { text: "She cleaned the windows.", can: true, sub: "The windows", tense: "past", be: "were", agent: "her", full: "The windows were cleaned by her." },
+        { text: "We help the poor.", can: true, sub: "The poor", tense: "present", be: "are", agent: "us", full: "The poor are helped by us." }
+    ];
+
+    let current = {};
+    let selections = { sub: "", tense: "", be: "" };
+
+    function initGame() {
+        current = sentences[Math.floor(Math.random() * sentences.length)];
+        selections = { sub: "", tense: "", be: "" };
+        document.getElementById('active-sentence').innerText = current.text;
+        document.getElementById('user-input').value = "";
+        hideFeedback();
+        updateLog();
+        showStep(1);
+        document.getElementById('next-btn').style.display = "none";
+    }
+
+    function showStep(n) {
+        document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+        document.getElementById('step' + n).classList.add('active');
+    }
+
+    function updateLog() {
+        const log = document.getElementById('log');
+        log.innerHTML = "";
+        if (selections.sub) log.innerHTML += `<li>📍 Alany: <b>${selections.sub}</b></li>`;
+        if (selections.tense) log.innerHTML += `<li>🕒 Igeidő: <b>${selections.tense}</b></li>`;
+        if (selections.be) log.innerHTML += `<li>⚙️ Segédige: <b>${selections.be}</b></li>`;
+        if (!log.innerHTML) log.innerHTML = "<li><i>Kezdjük el! 🚀</i></li>";
+    }
+
+    function showFeedback(msg, type) {
+        const f = document.getElementById('feedback');
+        f.innerText = msg;
+        f.className = "feedback show";
+        f.style.background = type === 'success' ? '#d4edda' : '#f8d7da';
+        f.style.color = type === 'success' ? '#155724' : '#721c24';
+    }
+
+    function hideFeedback() { document.getElementById('feedback').className = "feedback"; }
+
+    function handleStep1(choice) {
+        if (choice === current.can) {
+            if (choice) { 
+                showFeedback("Így van! Keressük meg a tárgyat!", "success"); 
+                setTimeout(() => { hideFeedback(); setupStep2(); showStep(2); }, 800); 
+            } else { 
+                showFeedback("Helyes! Ennek nincs passzív formája.", "success"); 
+                document.getElementById('next-btn').style.display = "block"; 
+            }
+        } else { showFeedback("Nem egészen. Gondold át, van-e kit/mit a mondatban!", "error"); }
+    }
+
+    function setupStep2() {
+        const div = document.getElementById('step2-opts');
+        div.innerHTML = "";
+        [current.sub, "The subject", "It"].sort().forEach(opt => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.onclick = () => {
+                if (opt === current.sub) {
+                    selections.sub = opt; updateLog(); showFeedback("Talált! Ez lesz az új alany.", "success");
+                    setTimeout(() => { hideFeedback(); showStep(3); }, 800);
+                } else { showFeedback("Próbáld újra, ez nem az eredeti tárgy.", "error"); }
+            };
+            div.appendChild(btn);
+        });
+    }
+
+    function handleStep3(t) {
+        if (t === current.tense) {
+            selections.tense = t === 'present' ? 'Present Simple' : 'Past Simple'; 
+            updateLog(); showFeedback("Helyes igeidő! Ügyes vagy.", "success");
+            setupStep4(t); setTimeout(() => { hideFeedback(); showStep(4); }, 800);
+        } else { showFeedback("Nézd meg jobban az igét!", "error"); }
+    }
+
+    function setupStep4(tense) {
+        const div = document.getElementById('step4-opts'); div.innerHTML = "";
+        const opts = tense === 'present' ? ['is', 'are'] : ['was', 'were'];
+        opts.forEach(opt => {
+            const btn = document.createElement('button'); btn.innerText = opt;
+            btn.onclick = () => {
+                if (opt === current.be) {
+                    selections.be = opt; updateLog(); showFeedback("Ez az! Megvan a segédige.", "success");
+                    setTimeout(() => { hideFeedback(); showStep(5); }, 800);
+                } else { showFeedback("Vigyázz az egyeztetésre!", "error"); }
+            };
+            div.appendChild(btn);
+        });
+    }
+
+    function checkFinal() {
+        const val = document.getElementById('user-input').value.trim().toLowerCase().replace(".", "");
+        const target = current.full.toLowerCase().replace(".", "");
+        if (val === target) {
+            showFeedback("ZSENIÁLIS! ✨ Pontosan ez a helyes alak.", "success");
+            document.getElementById('next-btn').style.display = "block";
+        } else {
+            if (!val.includes("by")) {
+                showFeedback("Majdnem! Ne felejtsd ki a 'by' részt a végéről!", "error");
+            } else {
+                showFeedback("Valami apró hiba van... Ellenőrizd a névmást vagy a V3 alakot!", "error");
+            }
+        }
+    }
+
+    initGame();
+</script>
+</body>
+</html>
